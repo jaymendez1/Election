@@ -1,0 +1,52 @@
+-- Create this database first in phpMyAdmin:
+-- CREATE DATABASE election;
+-- Then select the election database and run the SQL below.
+
+CREATE TABLE positions (
+    posID INT AUTO_INCREMENT PRIMARY KEY,
+    posName VARCHAR(100) NOT NULL,
+    numOfPositions INT NOT NULL DEFAULT 1,
+    posStat ENUM('Open', 'Closed') NOT NULL DEFAULT 'Open'
+);
+
+CREATE TABLE voters (
+    voterID VARCHAR(30) PRIMARY KEY,
+    voterPass VARCHAR(100) NOT NULL,
+    voterFName VARCHAR(100) NOT NULL,
+    voterMName VARCHAR(100) NULL,
+    voterLName VARCHAR(100) NOT NULL,
+    voterStat ENUM('Active', 'Inactive') NOT NULL DEFAULT 'Active',
+    voted ENUM('Y', 'N') NOT NULL DEFAULT 'N'
+);
+
+CREATE TABLE candidates (
+    candID INT AUTO_INCREMENT PRIMARY KEY,
+    candFName VARCHAR(100) NOT NULL,
+    candMName VARCHAR(100) NULL,
+    candLName VARCHAR(100) NOT NULL,
+    posID INT NOT NULL,
+    candStat ENUM('Active', 'Inactive') NOT NULL DEFAULT 'Active',
+    CONSTRAINT fk_candidates_position
+        FOREIGN KEY (posID) REFERENCES positions(posID)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);
+
+CREATE TABLE votes (
+    posID INT NOT NULL,
+    voterID VARCHAR(30) NOT NULL,
+    candID INT NOT NULL,
+    PRIMARY KEY (posID, voterID, candID),
+    CONSTRAINT fk_votes_position
+        FOREIGN KEY (posID) REFERENCES positions(posID)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    CONSTRAINT fk_votes_voter
+        FOREIGN KEY (voterID) REFERENCES voters(voterID)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    CONSTRAINT fk_votes_candidate
+        FOREIGN KEY (candID) REFERENCES candidates(candID)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);
